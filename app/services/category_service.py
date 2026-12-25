@@ -5,12 +5,14 @@ from app.schemas.category import CategoryCreate, CategoryResponse
 
 def add_category(category: CategoryCreate) -> CategoryResponse:
     try:
-        categories = load_categories() 
+        categories = load_categories()
     except FileNotFoundError:
         categories = []
 
     if any(item.get("name").lower() == category.name.lower() for item in categories):
-        raise  CategoryAlreadyExistsException()
+        raise CategoryAlreadyExistsException(
+            f"Category '{category.name}' already exists."
+        )
 
     category_data = category.model_dump()
     category_data["id"] = max((item.get("id", 0) for item in categories), default=0) + 1
@@ -22,7 +24,7 @@ def add_category(category: CategoryCreate) -> CategoryResponse:
 
 def fetch_categories() -> list[CategoryResponse]:
     try:
-        categories = load_categories() 
+        categories = load_categories()
     except FileNotFoundError:
         return []
 
